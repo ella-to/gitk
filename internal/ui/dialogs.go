@@ -125,7 +125,7 @@ var helpText = [][2]string{
 	{"y  Y", "copy hash / subject"},
 	{"right-click", "context menu anywhere"},
 	{"R", "reload"},
-	{"T  L", "time format / light theme"},
+	{"T  L", "time format / cycle theme"},
 	{"q", "quit"},
 }
 

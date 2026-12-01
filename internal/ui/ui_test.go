@@ -314,3 +314,44 @@ func TestSmallTerminalDoesNotPanic(t *testing.T) {
 	h.typ("\\")
 	h.frame()
 }
+
+func TestThemeSelectionAndCycle(t *testing.T) {
+	if !ValidTheme("dark") || !ValidTheme("light") || !ValidTheme("nord") || !ValidTheme("NORD") {
+		t.Fatal("expected built-in themes to be valid")
+	}
+	if ValidTheme("nonexistent") {
+		t.Fatal("expected unknown theme to be invalid")
+	}
+
+	h := newHarness(t, 120, 30)
+	history(h)
+	h.startWith(Options{Theme: "nord"})
+	if got, want := h.term.BG, nordTheme().BG; got != want {
+		t.Fatalf("nord BG = %v, want %v", got, want)
+	}
+
+	// Cycle nord -> dark -> light -> nord
+	for _, want := range []struct {
+		name string
+		bg   microui.Color
+	}{
+		{"dark", darkTheme().BG},
+		{"light", lightTheme().BG},
+		{"nord", nordTheme().BG},
+	} {
+		h.typ("L")
+		h.frame()
+		if h.term.BG != want.bg {
+			t.Fatalf("after L expected %s BG %v, got %v", want.name, want.bg, h.term.BG)
+		}
+		h.must("theme: " + want.name)
+	}
+
+	// Legacy Light option still selects light theme when Theme is empty.
+	h2 := newHarness(t, 120, 30)
+	history(h2)
+	h2.startWith(Options{Light: true})
+	if got, want := h2.term.BG, lightTheme().BG; got != want {
+		t.Fatalf("light option BG = %v, want %v", got, want)
+	}
+}

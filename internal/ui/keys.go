@@ -187,8 +187,9 @@ func (a *App) key(r rune) {
 	case 'T':
 		a.relTime = !a.relTime
 	case 'L':
-		a.dark = !a.dark
+		a.themeIdx = (a.themeIdx + 1) % len(themes)
 		a.setTheme()
+		a.say("theme: %s", themes[a.themeIdx].name)
 	case '[':
 		a.diffCtx = max(a.diffCtx-1, 0)
 	case ']':

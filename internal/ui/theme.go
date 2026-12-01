@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"strings"
+
 	"ella.to/microui"
 	"ella.to/microui/renderer"
 )
@@ -17,6 +19,42 @@ type theme struct {
 	Lanes                         []microui.Color
 	BadgeLocal, BadgeHead         microui.Color
 	BadgeRemote, BadgeTag, OnDark microui.Color
+}
+
+type namedTheme struct {
+	name  string
+	build func() theme
+}
+
+var themes = []namedTheme{
+	{name: "dark", build: darkTheme},
+	{name: "light", build: lightTheme},
+	{name: "nord", build: nordTheme},
+}
+
+// ThemeNames returns the names of all built-in themes.
+func ThemeNames() []string {
+	names := make([]string, len(themes))
+	for i, t := range themes {
+		names[i] = t.name
+	}
+	return names
+}
+
+// ValidTheme reports whether name matches a built-in theme (case-insensitively).
+func ValidTheme(name string) bool {
+	_, ok := themeIndex(name)
+	return ok
+}
+
+func themeIndex(name string) (int, bool) {
+	want := strings.ToLower(strings.TrimSpace(name))
+	for i, t := range themes {
+		if t.name == want {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 func darkTheme() theme {
@@ -95,6 +133,45 @@ func lightTheme() theme {
 	t.BadgeTag = microui.Hex(0x9a6b00)
 	t.OnDark = microui.Hex(0xffffff)
 	return t
+}
+
+func nordTheme() theme {
+	return theme{
+		BG:     microui.Hex(0x2e3440), // nord0
+		Panel:  microui.Hex(0x3b4252), // nord1
+		Header: microui.Hex(0x242933),
+		Border: microui.Hex(0x4c566a), // nord3
+		Sel:    microui.Hex(0x435470),
+		SelDim: microui.Hex(0x374152),
+		Hover:  microui.Hex(0x353c4a),
+		Multi:  microui.Hex(0x493e58),
+		Text:   microui.Hex(0xd8dee9), // nord4
+		Dim:    microui.Hex(0x8c98ad),
+		Faint:  microui.Hex(0x616e88),
+		Accent: microui.Hex(0x88c0d0), // nord8
+		Green:  microui.Hex(0xa3be8c), // nord14
+		Red:    microui.Hex(0xbf616a), // nord11
+		Yellow: microui.Hex(0xebcb8b), // nord13
+		Purple: microui.Hex(0xb48ead), // nord15
+		Cyan:   microui.Hex(0x88c0d0), // nord8
+		Orange: microui.Hex(0xd08770), // nord12
+		AddBG:  microui.Hex(0x2e3d37),
+		DelBG:  microui.Hex(0x40313a),
+		AddHi:  microui.Hex(0x3d5749),
+		DelHi:  microui.Hex(0x5d3b46),
+		HunkBG: microui.Hex(0x333b4b),
+		FileBG: microui.Hex(0x3b4457),
+		Match:  microui.Hex(0x56503d),
+		Lanes: []microui.Color{
+			microui.Hex(0x81a1c1), microui.Hex(0xb48ead), microui.Hex(0xa3be8c), microui.Hex(0xd08770),
+			microui.Hex(0x88c0d0), microui.Hex(0xbf616a), microui.Hex(0xebcb8b), microui.Hex(0x8fbcbb),
+		},
+		BadgeLocal:  microui.Hex(0xa3be8c), // nord14
+		BadgeHead:   microui.Hex(0x88c0d0), // nord8
+		BadgeRemote: microui.Hex(0xb48ead), // nord15
+		BadgeTag:    microui.Hex(0xebcb8b), // nord13
+		OnDark:      microui.Hex(0x2e3440), // nord0
+	}
 }
 
 // applyStyle maps the palette onto microui's controls (dialogs, textboxes).

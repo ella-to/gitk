@@ -34,7 +34,8 @@ gitk main v1.2 3f9c2a1   # only the history of these branches, tags and commits
 gitk -C ~/src/project    # a repository other than the current directory's
 gitk -head               # only HEAD's history
 gitk -relative           # "3 hours ago" dates (toggle with T)
-gitk -light              # light theme (toggle with L)
+gitk -light              # light theme (cycle themes with L)
+gitk -theme nord         # color theme: dark, light, nord (or set GITK_THEME)
 ```
 
 Press `?` inside gitk for the full list of keys, and `a` to cycle between all
