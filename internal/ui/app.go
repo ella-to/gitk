@@ -20,6 +20,7 @@ type Options struct {
 	Scope   repo.Scope
 	Revs    []string // the revisions ScopeRevs shows
 	Light   bool
+	Theme   string
 	RelTime bool
 }
 
@@ -49,13 +50,13 @@ type listRow struct {
 // App is the whole UI state. It is owned by the UI goroutine; background
 // work hands results back as closures on results.
 type App struct {
-	rp   *repo.Repo
-	term *renderer.Terminal
-	ctx  *microui.Context
-	p    pen
-	th   theme
-	dark bool
-	quit context.CancelFunc
+	rp       *repo.Repo
+	term     *renderer.Terminal
+	ctx      *microui.Context
+	p        pen
+	th       theme
+	themeIdx int
+	quit     context.CancelFunc
 
 	results chan func()
 	frameNo int
@@ -183,10 +184,18 @@ func Run(rp *repo.Repo, opts Options) error {
 }
 
 func newApp(rp *repo.Repo, term *renderer.Terminal, opts Options) *App {
+	themeName := opts.Theme
+	if themeName == "" && opts.Light {
+		themeName = "light"
+	}
+	idx, ok := themeIndex(themeName)
+	if !ok {
+		idx = 0
+	}
 	a := &App{
 		rp:       rp,
 		term:     term,
-		dark:     !opts.Light,
+		themeIdx: idx,
 		scope:    opts.Scope,
 		revs:     opts.Revs,
 		relTime:  opts.RelTime,
@@ -212,11 +221,7 @@ func (a *App) start(ctx context.Context, quit context.CancelFunc) {
 }
 
 func (a *App) setTheme() {
-	if a.dark {
-		a.th = darkTheme()
-	} else {
-		a.th = lightTheme()
-	}
+	a.th = themes[a.themeIdx].build()
 	a.term.BG = a.th.BG
 	if a.ctx != nil {
 		a.th.applyStyle(a.ctx.Style)
